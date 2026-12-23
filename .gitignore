@@ -5,11 +5,11 @@ node_modules/
 .next/
 out/
 
-# Production
+# Build
 build/
 dist/
 
-# Environment variables
+# Environment
 .env
 .env.*
 !.env.example
