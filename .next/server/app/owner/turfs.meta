@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/owner/layout,_N_T_/owner/turfs/layout,_N_T_/owner/turfs/page,_N_T_/owner/turfs"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/24d4475d3bbc981c462a652095f6778df63babbecd8abaf6d6cf69e344876e79/$/owner/turfs",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/owner/turfs/page"
+    },
+    "isFallback": false
+  }
+}
