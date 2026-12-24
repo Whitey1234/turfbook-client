@@ -6,10 +6,12 @@
 
 | | Link |
 |---|---|
-| Live client | `<ADD LIVE CLIENT URL>` |
-| Live server (API) | `<ADD LIVE SERVER URL>` |
+| Live client | https://turfbook-client.onrender.com |
+| Live server (API) | https://turfbook-server.onrender.com (health check: https://turfbook-server.onrender.com/api/health) |
 | Client repo | https://github.com/Whitey1234/turfbook-client |
 | Server repo | https://github.com/Whitey1234/turfbook-server |
+
+> Both apps run on Render's free plan, which sleeps when idle. The first visit can take up to a minute to wake the server; after that it is fast.
 
 ### Test logins
 
@@ -71,7 +73,7 @@ Pending ──pay (verified by server)──► Paid ──owner──► Approv
 | Backend | Node.js, Express 4, MongoDB native driver, jsonwebtoken, bcryptjs, zod, google-auth-library |
 | Database | MongoDB Atlas |
 | Payment | SSLCommerz (sandbox) |
-| Hosting | Vercel (client), Render (server) |
+| Hosting | Render (client and server) |
 
 ## Where the token is stored, and why
 
@@ -80,7 +82,8 @@ The server puts the JWT in an **httpOnly cookie** named `token` (`secure` in pro
 - **httpOnly** means JavaScript in the page cannot read it, so an XSS bug cannot steal the token. A token in `localStorage` can be read by any script on the page.
 - The browser sends the cookie by itself on every request (`axios` uses `withCredentials: true`), so the client never handles the token directly.
 - The frontend learns who is logged in by calling `GET /api/auth/me` (see `src/components/AuthProvider.js`).
-- Because client (Vercel) and server (Render) are on different domains, production uses `SameSite=None; Secure` and CORS only allows the client's URL.
+- Client and server are separate sites (`turfbook-client.onrender.com` and `turfbook-server.onrender.com`), so production uses `SameSite=None; Secure` and CORS only allows the client's URL.
+- Safari and some privacy browsers block cookies from another site, so please test in **Chrome or Edge**.
 
 All secrets (MongoDB URI, JWT secret, SSLCommerz keys) live in environment variables on the server. The client only has public values (`NEXT_PUBLIC_…`).
 
