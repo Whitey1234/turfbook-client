@@ -1,6 +1,8 @@
 import axios from 'axios';
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api',
+  // Next.js proxies /api to the backend. Browser requests stay same-origin,
+  // which lets the auth cookie work even when third-party cookies are blocked.
+  baseURL: '/api',
   withCredentials: true,
 });
 api.interceptors.response.use(

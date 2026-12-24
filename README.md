@@ -110,7 +110,7 @@ npm run dev                  # http://localhost:3000
 
 | Variable | Meaning |
 |---|---|
-| `NEXT_PUBLIC_API_URL` | API base URL, e.g. `http://localhost:4000/api` |
+| `API_SERVER_URL` | Backend origin used by the Next.js same-origin API proxy, e.g. `http://localhost:4000` locally or `https://turfbook-server.onrender.com` on Render |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google OAuth client ID (same as the server's) |
 
 The API must be running too: see the [server README](https://github.com/Whitey1234/turfbook-server).
