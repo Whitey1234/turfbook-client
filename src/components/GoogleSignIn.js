@@ -1,39 +1,45 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import api from '../lib/api';
+import useFinishLogin from './useFinishLogin';
+
+// Renders Google's "Sign in with Google" button.
+// Google gives us an ID token (credential); we send it to our server,
+// the server verifies it with Google and issues our own JWT cookie.
 const credentialEvent = 'turfbook:google-credential';
+
 export default function GoogleSignIn() {
-  const target = useRef(null),
-    router = useRouter(),
-    [message, setMessage] = useState('');
+  const target = useRef(null);
+  const finishLogin = useFinishLogin();
+  const [message, setMessage] = useState('');
+
   useEffect(() => {
     const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
     if (!clientId) {
       setMessage('Google sign-in is not configured yet.');
       return;
     }
-    let timer,
-      active = true;
+    let timer;
+    let active = true;
+
     const onCredential = async (event) => {
       try {
-        const { data } = await api.post('/auth/google', { credential: event.detail }),
-          next = new URLSearchParams(window.location.search).get('next');
-        router.push(
-          next ||
-            `/dashboard/${data.user.role === 'Admin' ? 'admin' : data.user.role === 'Turf Owner' ? 'owner' : 'customer'}`
-        );
+        const { data } = await api.post('/auth/google', { credential: event.detail });
+        finishLogin(data.user);
       } catch (e) {
         setMessage(e.message);
       }
     };
     window.addEventListener(credentialEvent, onCredential);
+
+    // The Google script loads asynchronously, so wait until it is ready.
     function init() {
       if (!active) return;
       if (!window.google?.accounts?.id || !target.current) {
         timer = setTimeout(init, 200);
         return;
       }
+      // initialize() must run only once per page load, even if this component remounts.
       if (!window.__turfbookGoogleInitialized) {
         window.google.accounts.id.initialize({
           client_id: clientId,
@@ -52,12 +58,16 @@ export default function GoogleSignIn() {
       });
     }
     init();
+
     return () => {
       active = false;
       clearTimeout(timer);
       window.removeEventListener(credentialEvent, onCredential);
     };
-  }, [router]);
+    // finishLogin is recreated each render; the listener only needs to be set up once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <div style={{ marginTop: 18 }}>
       <div ref={target} />

@@ -1,70 +1,74 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { useState } from 'react';
 import Link from 'next/link';
-import api from '../lib/api';
+import { usePathname, useRouter } from 'next/navigation';
+import { useAuth } from './AuthProvider';
+import { menuByRole } from '../lib/roles';
 
-function dashboardFor(role) {
-  return role === 'Admin' ? 'admin' : role === 'Turf Owner' ? 'owner' : 'customer';
-}
+const publicLinks = [
+  { href: '/turfs', label: 'Find a turf' },
+  { href: '/about', label: 'About' },
+];
+
+// Navbar: visitors see public links, signed-in users see the menu of their own role.
 export default function AuthNav() {
-  const [user, setUser] = useState(null),
-    [checked, setChecked] = useState(false),
-    [busy, setBusy] = useState(false),
-    router = useRouter(),
-    pathname = usePathname();
-  const refresh = useCallback(async () => {
-    try {
-      const { data } = await api.get('/auth/me');
-      setUser(data.user);
-    } catch {
-      setUser(null);
-    } finally {
-      setChecked(true);
-    }
-  }, []);
-  useEffect(() => {
-    refresh();
-  }, [refresh, pathname]);
-  async function logout() {
+  const { user, loading, logout } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const links = user ? menuByRole[user.role] || publicLinks : publicLinks;
+
+  async function handleLogout() {
     setBusy(true);
-    try {
-      await api.post('/auth/logout');
-      setUser(null);
-      router.push('/login');
-      router.refresh();
-    } catch {
-      await refresh();
-    } finally {
-      setBusy(false);
-    }
+    await logout();
+    setBusy(false);
+    router.push('/login');
   }
-  if (!checked)
-    return (
-      <Link href="/login" className="btn">
-        Sign in
-      </Link>
-    );
-  if (!user)
-    return (
-      <Link href={`/login?next=${encodeURIComponent(pathname || '/')}`} className="btn">
-        Sign in
-      </Link>
-    );
+
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-      <span className="muted" style={{ fontSize: 13 }}>
-        {user.name} · {user.role}
-      </span>
-      <Link href={`/dashboard/${dashboardFor(user.role)}`} className="btn outline">
-        Dashboard
-      </Link>
-      <Link href="/profile" className="btn outline">
-        Profile
-      </Link>
-      <button type="button" className="btn" disabled={busy} onClick={logout}>
-        {busy ? 'Signing out…' : 'Logout'}
+    <nav className={`navlinks ${open ? 'open' : ''}`}>
+      <button
+        type="button"
+        className="btn outline menu-toggle"
+        aria-label="Toggle menu"
+        onClick={() => setOpen(!open)}
+      >
+        ☰
       </button>
-    </div>
+      <div className="navitems" onClick={() => setOpen(false)}>
+        {links.map((link) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            className={pathname === link.href ? 'active' : ''}
+          >
+            {link.label}
+          </Link>
+        ))}
+        {loading ? null : user ? (
+          <>
+            <Link href="/profile" className="muted" style={{ fontSize: 13 }}>
+              {user.name} · {user.role}
+            </Link>
+            <button type="button" className="btn" disabled={busy} onClick={handleLogout}>
+              {busy ? 'Signing out…' : 'Logout'}
+            </button>
+          </>
+        ) : (
+          <Link
+            href={
+              ['/login', '/register'].includes(pathname)
+                ? '/login'
+                : `/login?next=${encodeURIComponent(pathname || '/')}`
+            }
+            className="btn"
+          >
+            Sign in
+          </Link>
+        )}
+      </div>
+    </nav>
   );
 }

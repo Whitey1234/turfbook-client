@@ -127,3 +127,131 @@ button {
   background: #fff3d8;
   color: #78540b;
 }
+
+/* ---------- Navbar (role menu, collapses on small screens) ---------- */
+.navitems {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.navitems a.active {
+  color: var(--green);
+  font-weight: 700;
+}
+.menu-toggle {
+  display: none;
+  padding: 8px 12px;
+}
+@media (max-width: 760px) {
+  .nav {
+    flex-wrap: wrap;
+  }
+  .menu-toggle {
+    display: inline-flex;
+  }
+  .navlinks {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .navitems {
+    display: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 12px 0;
+  }
+  .navlinks.open .navitems {
+    display: flex;
+  }
+  .hero {
+    padding: 28px;
+  }
+}
+
+/* ---------- Shared helpers ---------- */
+.row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.between {
+  justify-content: space-between;
+}
+.field-error {
+  color: #b42318;
+  font-size: 13px;
+  margin: 4px 0 0;
+}
+.error-box {
+  padding: 12px;
+  border-radius: 8px;
+  background: #fde8e8;
+  color: #8a1c1c;
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn.danger {
+  background: white;
+  color: #b42318;
+  border: 1px solid #f1c0bb;
+}
+.pager {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+/* ---------- Hourly slot picker ---------- */
+.slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+.slot {
+  border: 1px solid #cbd8ce;
+  background: white;
+  border-radius: 8px;
+  padding: 8px 4px;
+  font-size: 13px;
+}
+.slot.selected {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+}
+.slot.booked {
+  background: #f1f1f1;
+  color: #9aa39d;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+/* ---------- Stats chart ---------- */
+.bars {
+  display: grid;
+  gap: 10px;
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 110px 1fr 40px;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+}
+.bar-track {
+  background: #eaf0ea;
+  border-radius: 99px;
+  height: 12px;
+  overflow: hidden;
+}
+.bar-fill {
+  background: var(--green);
+  height: 100%;
+}
