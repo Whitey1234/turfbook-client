@@ -2,82 +2,55 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import api from '../../../../lib/api';
+import TurfForm from '../../../../components/TurfForm';
+
 export default function EditTurf() {
-  const { id } = useParams(),
-    router = useRouter(),
-    [t, setT] = useState(null),
-    [error, setError] = useState('');
+  const { id } = useParams();
+  const router = useRouter();
+  const [initialValues, setInitialValues] = useState(null);
+  const [error, setError] = useState('');
+
   useEffect(() => {
     api
       .get(`/turfs/${id}`)
-      .then((r) =>
-        setT({
-          ...r.data.turf,
-          images: (r.data.turf.images || []).join('\n'),
-          facilities: (r.data.turf.facilities || []).join(','),
-        })
-      )
+      .then(({ data }) => {
+        const t = data.turf;
+        // The form edits lists as plain text: one image per line, facilities by comma.
+        setInitialValues({
+          name: t.name,
+          description: t.description,
+          location: t.location,
+          address: t.address,
+          images: (t.images || []).join('\n'),
+          facilities: (t.facilities || []).join(', '),
+          pricePerHour: t.pricePerHour,
+          openingTime: t.openingTime,
+          closingTime: t.closingTime,
+        });
+      })
       .catch((e) => setError(e.message));
   }, [id]);
-  async function save(e) {
-    e.preventDefault();
-    const body = {
-      ...t,
-      images: t.images
-        .split('\n')
-        .map((s) => s.trim())
-        .filter(Boolean),
-      facilities: t.facilities
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean),
-      pricePerHour: Number(t.pricePerHour),
-    };
-    delete body._id;
-    delete body.ownerId;
-    delete body.createdAt;
-    delete body.updatedAt;
-    try {
-      await api.patch(`/turfs/${id}`, body);
-      router.push('/owner/turfs');
-    } catch (e) {
-      setError(e.message);
-    }
+
+  async function save(body) {
+    // The server checks that this turf belongs to the signed-in owner.
+    await api.patch(`/turfs/${id}`, body);
+    router.push('/owner/turfs');
   }
-  function change(k, v) {
-    setT({ ...t, [k]: v });
-  }
+
   return (
-    <main className="container section" style={{ maxWidth: 720 }}>
+    <main className="container section" style={{ maxWidth: 760 }}>
       <h1>Edit turf</h1>
-      {error && <p className="message">{error}</p>}
-      {t ? (
-        <form className="card stat grid" onSubmit={save}>
-          {[
-            ['name', 'Name'],
-            ['description', 'Description'],
-            ['location', 'Location'],
-            ['address', 'Address'],
-            ['images', 'Image URLs (one per line)'],
-            ['facilities', 'Facilities (comma separated)'],
-            ['pricePerHour', 'Price per hour'],
-            ['openingTime', 'Opening time'],
-            ['closingTime', 'Closing time'],
-          ].map(([k, label]) => (
-            <label key={k}>
-              {label}
-              <input
-                className="field"
-                value={t[k] ?? ''}
-                onChange={(e) => change(k, e.target.value)}
-              />
-            </label>
-          ))}
-          <button className="btn">Save changes</button>
-        </form>
-      ) : !error ? (
-        'Loading turf…'
-      ) : null}
+      {error ? (
+        <p className="error-box">{error}</p>
+      ) : initialValues ? (
+        <TurfForm
+          initialValues={initialValues}
+          submitLabel="Save changes"
+          onSave={save}
+        />
+      ) : (
+        <p className="muted">Loading turf…</p>
+      )}
     </main>
   );
 }
