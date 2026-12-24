@@ -61,7 +61,7 @@ export default function TurfDetail() {
   if (!turf)
     return (
       <main className="container section">
-        <p className="muted">Loading turf…</p>
+        <p className="loading">Loading turf…</p>
       </main>
     );
 
@@ -70,67 +70,63 @@ export default function TurfDetail() {
   return (
     <main className="container section">
       <img
+        className="detail-hero"
         src={turf.images?.[0] || FALLBACK_IMAGE}
         alt={turf.name}
-        style={{
-          width: '100%',
-          height: 'min(360px, 50vw)',
-          objectFit: 'cover',
-          borderRadius: 16,
-        }}
       />
-      <div
-        className="grid section"
-        style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}
-      >
+      <div className="detail-layout">
         <div>
           <h1>{turf.name}</h1>
           <p className="muted">
             {turf.address}, {turf.location}
           </p>
-          <p>{turf.description}</p>
-          <h3>Facilities</h3>
-          {turf.facilities?.length ? (
-            turf.facilities.map((f) => (
-              <span className="tag" key={f}>
-                {f}
+          <div className="facts" style={{ margin: '16px 0 24px' }}>
+            <span>
+              Open <b>{turf.openingTime}</b> to <b>{turf.closingTime}</b>
+            </span>
+            {turf.ownerId?.name && (
+              <span>
+                Owner <b>{turf.ownerId.name}</b>
               </span>
-            ))
+            )}
+          </div>
+          <h2>About this turf</h2>
+          <p>{turf.description}</p>
+          <h2 style={{ marginTop: 28 }}>Facilities</h2>
+          {turf.facilities?.length ? (
+            <div>
+              {turf.facilities.map((f) => (
+                <span className="tag" key={f}>
+                  {f}
+                </span>
+              ))}
+            </div>
           ) : (
-            <p className="muted">No facilities listed.</p>
+            <p className="muted">The owner has not listed facilities yet.</p>
           )}
-          <p className="muted">
-            Open {turf.openingTime}–{turf.closingTime} · Owner {turf.ownerId?.name}
-          </p>
         </div>
 
-        <aside className="card stat">
-          <h2>
-            ৳{turf.pricePerHour}
-            <small className="muted"> / hour</small>
-          </h2>
+        <aside className="booking-panel">
+          <span className="price" style={{ fontSize: '2rem' }}>
+            ৳{turf.pricePerHour} <small>per hour</small>
+          </span>
           {canBook ? (
             <>
               <SlotPicker turf={turf} onChange={setSlot} />
               <button
-                className="btn light"
-                style={{ width: '100%', marginTop: 14 }}
+                className="btn light block"
                 onClick={bookAndPay}
                 disabled={!slot.valid || busy}
               >
-                {busy
-                  ? 'Redirecting to payment…'
-                  : user
-                    ? 'Book and pay'
-                    : 'Sign in to book'}
+                {busy ? 'Opening payment…' : user ? 'Book and pay' : 'Sign in to book'}
               </button>
-              <p className="muted" style={{ fontSize: 13 }}>
-                Unpaid bookings hold the slot for 15 minutes.
+              <p className="muted small" style={{ margin: 0 }}>
+                Your hour is held for 15 minutes while you pay.
               </p>
               {message && <p className="error-box">{message}</p>}
             </>
           ) : (
-            <p className="muted">Only customer accounts can book a turf.</p>
+            <p className="notice">Bookings are made from a customer account.</p>
           )}
         </aside>
       </div>

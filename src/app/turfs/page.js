@@ -85,26 +85,27 @@ function TurfList() {
 
   return (
     <main className="container section">
-      <h1>Find your turf</h1>
-      <p className="muted">Search pitches and compare facilities and hourly rates.</p>
+      <div className="page-head">
+        <div>
+          <h1>Find a turf</h1>
+          <p className="muted">
+            Compare areas, prices and facilities, then pick a free hour.
+          </p>
+        </div>
+      </div>
 
-      <form
-        onSubmit={submit}
-        className="grid"
-        style={{
-          gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))',
-          margin: '24px 0',
-        }}
-      >
+      <form onSubmit={submit} className="filters" role="search">
         <input
           className="field"
           placeholder="Turf name"
+          aria-label="Turf name"
           value={form.search}
           onChange={change('search')}
         />
         <input
           className="field"
-          placeholder="Location"
+          placeholder="Area"
+          aria-label="Area"
           value={form.location}
           onChange={change('location')}
         />
@@ -112,7 +113,8 @@ function TurfList() {
           className="field"
           type="number"
           min="0"
-          placeholder="Min ৳/hour"
+          placeholder="Min ৳"
+          aria-label="Minimum price per hour"
           value={form.minPrice}
           onChange={change('minPrice')}
         />
@@ -120,52 +122,57 @@ function TurfList() {
           className="field"
           type="number"
           min="0"
-          placeholder="Max ৳/hour"
+          placeholder="Max ৳"
+          aria-label="Maximum price per hour"
           value={form.maxPrice}
           onChange={change('maxPrice')}
         />
-        <select className="field" value={form.sort} onChange={change('sort')}>
+        <select
+          className="field"
+          aria-label="Sort by"
+          value={form.sort}
+          onChange={change('sort')}
+        >
           <option value="newest">Newest first</option>
-          <option value="price_asc">Price: low to high</option>
-          <option value="price_desc">Price: high to low</option>
+          <option value="price_asc">Cheapest first</option>
+          <option value="price_desc">Most expensive first</option>
         </select>
-        <div className="row">
-          <button className="btn">Search</button>
-          <button type="button" className="btn outline" onClick={reset}>
-            Reset
-          </button>
-        </div>
+        <button className="btn">Search</button>
       </form>
 
       {loading ? (
-        <p className="muted">Loading turfs…</p>
+        <p className="loading">Loading turfs…</p>
       ) : error ? (
         <p className="error-box">{error}</p>
       ) : result.items.length ? (
         <>
-          <p className="muted">{result.total} turf(s) found</p>
-          <div
-            className="grid"
-            style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))' }}
-          >
+          <div className="row between" style={{ marginBottom: 12 }}>
+            <span className="muted">
+              {result.total} {result.total === 1 ? 'turf' : 'turfs'}
+            </span>
+            {params.toString() && (
+              <button type="button" className="btn outline" onClick={reset}>
+                Clear filters
+              </button>
+            )}
+          </div>
+          <div className="turf-grid">
             {result.items.map((t) => (
-              <Link className="card" href={`/turfs/${t._id}`} key={t._id}>
-                <img
-                  src={t.images?.[0] || FALLBACK_IMAGE}
-                  alt={t.name}
-                  style={{ width: '100%', height: 190, objectFit: 'cover' }}
-                />
-                <div style={{ padding: 18 }}>
+              <Link className="turf-card" href={`/turfs/${t._id}`} key={t._id}>
+                <img src={t.images?.[0] || FALLBACK_IMAGE} alt="" loading="lazy" />
+                <div className="body">
                   <h3>{t.name}</h3>
-                  <p className="muted">{t.location}</p>
-                  <p>
-                    <b>৳{t.pricePerHour}</b> / hour
-                  </p>
-                  {t.facilities?.slice(0, 3).map((f) => (
-                    <span key={f} className="tag">
-                      {f}
-                    </span>
-                  ))}
+                  <span className="muted">{t.location}</span>
+                  <span className="price">
+                    ৳{t.pricePerHour} <small>per hour</small>
+                  </span>
+                  <div>
+                    {t.facilities?.slice(0, 3).map((f) => (
+                      <span key={f} className="tag">
+                        {f}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </Link>
             ))}
@@ -177,9 +184,9 @@ function TurfList() {
                 disabled={page <= 1}
                 onClick={() => goToPage(page - 1)}
               >
-                ← Previous
+                Previous
               </button>
-              <span>
+              <span className="num">
                 Page {page} of {result.pages}
               </span>
               <button
@@ -187,14 +194,15 @@ function TurfList() {
                 disabled={page >= result.pages}
                 onClick={() => goToPage(page + 1)}
               >
-                Next →
+                Next
               </button>
             </div>
           )}
         </>
       ) : (
-        <div className="card stat">
-          <p>No turfs match this search.</p>
+        <div className="empty">
+          <h3>No turf matches these filters</h3>
+          <p className="muted">Try another area or a wider price range.</p>
           <button className="btn outline" onClick={reset}>
             Clear filters
           </button>
@@ -207,7 +215,13 @@ function TurfList() {
 // useSearchParams needs a Suspense boundary in the Next.js App Router.
 export default function TurfsPage() {
   return (
-    <Suspense fallback={<main className="container section">Loading turfs…</main>}>
+    <Suspense
+      fallback={
+        <main className="container section">
+          <p className="loading">Loading turfs…</p>
+        </main>
+      }
+    >
       <TurfList />
     </Suspense>
   );

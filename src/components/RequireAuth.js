@@ -24,18 +24,17 @@ export default function RequireAuth({ roles, children }) {
   if (loading || !user)
     return (
       <main className="container section">
-        <p className="muted">Checking your session…</p>
+        <p className="loading">Checking your session…</p>
       </main>
     );
 
   if (roles && !roles.includes(user.role))
     return (
       <main className="container section">
-        <div className="card stat">
-          <h1>Not allowed</h1>
+        <div className="empty">
+          <h3>This page is for {roles.join(' and ')} accounts</h3>
           <p className="muted">
-            This page is for {roles.join(' / ')} accounts. You are signed in as{' '}
-            {user.role}.
+            You are signed in as {user.role}. Your own tools are on your dashboard.
           </p>
           <Link className="btn" href={dashboardPath(user.role)}>
             Go to my dashboard

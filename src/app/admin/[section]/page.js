@@ -7,17 +7,36 @@ import { useAuth } from '../../../components/AuthProvider';
 import StatusTag from '../../../components/StatusTag';
 
 const sections = {
-  users: { title: 'Users', endpoint: '/users' },
-  turfs: { title: 'Turfs', endpoint: '/turfs/admin/all' },
-  bookings: { title: 'Bookings', endpoint: '/bookings' },
-  payments: { title: 'Payments', endpoint: '/payments' },
+  users: {
+    title: 'Users',
+    endpoint: '/users',
+    hint: 'Change a role or block an account. Blocked users cannot sign in.',
+  },
+  turfs: {
+    title: 'Turfs',
+    endpoint: '/turfs/admin/all',
+    hint: 'Every turf listed by every owner.',
+  },
+  bookings: {
+    title: 'Bookings',
+    endpoint: '/bookings',
+    hint: 'All bookings with their payment status.',
+  },
+  payments: {
+    title: 'Payments',
+    endpoint: '/payments',
+    hint: 'Every SSLCommerz transaction. Needs refund means the slot was gone when the money arrived.',
+  },
 };
 
 function UserRow({ u, me, act }) {
   return (
-    <article className="card stat row between">
+    <article className="row between">
       <div>
-        <b>{u.name}</b> <span className="muted">{u.email}</span>
+        <h3>{u.name}</h3>
+        <div className="facts">
+          <span>{u.email}</span>
+        </div>
         <div>
           <StatusTag value={u.role} />
           {u.isBlocked && <StatusTag value="Blocked" />}
@@ -110,18 +129,25 @@ export default function AdminSection() {
 
   return (
     <main className="container section">
-      <nav className="row" style={{ marginBottom: 12 }}>
+      <div className="page-head">
+        <div>
+          <h1>{config.title}</h1>
+          <p className="muted">{config.hint}</p>
+        </div>
+        <span className="muted small">{loading ? '' : `${items.length} shown`}</span>
+      </div>
+      <nav className="tabs" aria-label="Admin sections">
         {Object.entries(sections).map(([key, s]) => (
           <Link
             key={key}
-            className={key === section ? 'btn' : 'btn outline'}
+            className={key === section ? 'active' : ''}
+            aria-current={key === section ? 'page' : undefined}
             href={`/admin/${key}`}
           >
             {s.title}
           </Link>
         ))}
       </nav>
-      <h1>Admin · {config.title}</h1>
 
       {(section === 'users' || section === 'turfs') && (
         <form
@@ -130,11 +156,13 @@ export default function AdminSection() {
             load(currentQuery());
           }}
           className="row"
-          style={{ margin: '18px 0' }}
+          style={{ marginBottom: 18 }}
+          role="search"
         >
           <input
             className="field"
             style={{ maxWidth: 320 }}
+            aria-label="Search"
             placeholder={
               section === 'users' ? 'Search name or email' : 'Search turf name'
             }
@@ -145,6 +173,7 @@ export default function AdminSection() {
             <select
               className="field"
               style={{ maxWidth: 180 }}
+              aria-label="Filter by role"
               value={role}
               onChange={(e) => setRole(e.target.value)}
             >
@@ -160,21 +189,30 @@ export default function AdminSection() {
 
       {error && <p className="error-box">{error}</p>}
       {loading ? (
-        <p className="muted">Loading {config.title.toLowerCase()}…</p>
+        <p className="loading">Loading {config.title.toLowerCase()}…</p>
       ) : !items.length ? (
-        <p className="card stat">No {config.title.toLowerCase()} found.</p>
+        <div className="empty">
+          <h3>No {config.title.toLowerCase()} found</h3>
+          <p className="muted" style={{ margin: 0 }}>
+            {search || role ? 'Try a different search.' : 'Nothing has been added yet.'}
+          </p>
+        </div>
       ) : (
-        <div className="grid">
+        <div className="list">
           {items.map((x) => {
             if (section === 'users')
               return <UserRow key={x._id} u={x} me={me} act={act} />;
             if (section === 'turfs')
               return (
-                <article className="card stat row between" key={x._id}>
-                  <span>
-                    <b>{x.name}</b> <span className="muted">{x.location}</span> · ৳
-                    {x.pricePerHour}/hour {!x.isActive && <StatusTag value="Inactive" />}
-                  </span>
+                <article className="row between" key={x._id}>
+                  <div>
+                    <h3>{x.name}</h3>
+                    <div className="facts">
+                      <span>{x.location}</span>
+                      <b>৳{x.pricePerHour} per hour</b>
+                      {!x.isActive && <StatusTag value="Inactive" />}
+                    </div>
+                  </div>
                   <button
                     className="btn danger"
                     onClick={() => act('delete', `/turfs/${x._id}`)}
@@ -185,13 +223,19 @@ export default function AdminSection() {
               );
             if (section === 'bookings')
               return (
-                <article className="card stat row between" key={x._id}>
-                  <span>
-                    <b>{x.turfId?.name || 'Turf'}</b> · {x.bookingDate} {x.startTime}–
-                    {x.endTime} · ৳{x.totalAmount} ·{' '}
-                    <span className="muted">{x.customerId?.email}</span>
-                  </span>
-                  <span className="row">
+                <article className="row between" key={x._id}>
+                  <div>
+                    <h3>{x.turfId?.name || 'Turf'}</h3>
+                    <div className="facts">
+                      <b>{x.bookingDate}</b>
+                      <b>
+                        {x.startTime} to {x.endTime}
+                      </b>
+                      <b>৳{x.totalAmount}</b>
+                      <span>{x.customerId?.email}</span>
+                    </div>
+                  </div>
+                  <span className="row" style={{ gap: 4 }}>
                     <StatusTag value={x.bookingStatus} />
                     <StatusTag label="Payment" value={x.paymentStatus} />
                     <button
@@ -204,13 +248,15 @@ export default function AdminSection() {
                 </article>
               );
             return (
-              <article className="card stat row between" key={x._id}>
-                <span>
-                  <b>৳{x.amount}</b> {x.currency} ·{' '}
-                  <span className="muted">{x.transactionId}</span> ·{' '}
-                  {new Date(x.createdAt).toLocaleString()}
-                </span>
-                <span className="row">
+              <article className="row between" key={x._id}>
+                <div>
+                  <h3 className="num">৳{x.amount}</h3>
+                  <div className="facts">
+                    <span>{new Date(x.createdAt).toLocaleString()}</span>
+                    <span>{x.transactionId}</span>
+                  </div>
+                </div>
+                <span className="row" style={{ gap: 4 }}>
                   <StatusTag value={x.paymentStatus} />
                   {x.needsRefund && <StatusTag value="Needs refund" />}
                 </span>

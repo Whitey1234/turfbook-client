@@ -36,23 +36,34 @@ export default function OwnerTurfs() {
 
   return (
     <main className="container section">
-      <div className="row between">
-        <h1>My turfs</h1>
+      <div className="page-head">
+        <div>
+          <h1>My turfs</h1>
+          <p className="muted">
+            Hours and prices here are what players see when they book.
+          </p>
+        </div>
         <Link className="btn" href="/owner/turfs/new">
           Add turf
         </Link>
       </div>
       {error && <p className="error-box">{error}</p>}
       {loading ? (
-        <p className="muted">Loading turfs…</p>
+        <p className="loading">Loading turfs…</p>
       ) : items.length ? (
-        <div className="grid">
+        <div className="list">
           {items.map((t) => (
-            <article className="card stat" key={t._id}>
-              <h3>{t.name}</h3>
-              <p>
-                {t.location} · ৳{t.pricePerHour}/hour · {t.openingTime}–{t.closingTime}
-              </p>
+            <article className="row between" key={t._id}>
+              <div>
+                <h3>{t.name}</h3>
+                <div className="facts">
+                  <span>{t.location}</span>
+                  <b>৳{t.pricePerHour} per hour</b>
+                  <span>
+                    {t.openingTime} to {t.closingTime}
+                  </span>
+                </div>
+              </div>
               <div className="row">
                 <Link className="btn outline" href={`/owner/turfs/${t._id}`}>
                   Edit
@@ -66,8 +77,11 @@ export default function OwnerTurfs() {
         </div>
       ) : (
         !error && (
-          <div className="card stat">
-            <p>You have not added a turf yet.</p>
+          <div className="empty">
+            <h3>No turfs yet</h3>
+            <p className="muted">
+              Add your turf with its hours and price to start taking bookings.
+            </p>
             <Link className="btn" href="/owner/turfs/new">
               Add your first turf
             </Link>

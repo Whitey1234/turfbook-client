@@ -16,15 +16,17 @@ function Result() {
   const state = params.get('state') || 'failed';
   const [title, text] = messages[state] || messages.failed;
   return (
-    <main className="container section" style={{ textAlign: 'center' }}>
-      <h1>{title}</h1>
-      <p className="muted">{text}</p>
-      {params.get('tran_id') && (
-        <p className="muted">Transaction: {params.get('tran_id')}</p>
-      )}
-      <Link className="btn" href="/bookings">
-        View my bookings
-      </Link>
+    <main className="container auth-wrap">
+      <div className="panel auth-card">
+        <h1>{title}</h1>
+        <p className="muted">{text}</p>
+        {params.get('tran_id') && (
+          <p className="muted">Transaction: {params.get('tran_id')}</p>
+        )}
+        <Link className="btn" href="/bookings">
+          View my bookings
+        </Link>
+      </div>
     </main>
   );
 }

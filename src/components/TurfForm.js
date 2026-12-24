@@ -36,7 +36,7 @@ export default function TurfForm({ initialValues = emptyTurf, submitLabel, onSav
   }
 
   return (
-    <form className="card stat grid" onSubmit={handleSubmit(onSubmit)} noValidate>
+    <form className="panel grid" onSubmit={handleSubmit(onSubmit)} noValidate>
       <Field label="Turf name" registration={register('name')} error={errors.name} />
       <Field
         label="Description"

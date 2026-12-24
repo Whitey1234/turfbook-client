@@ -89,27 +89,50 @@ export default function SlotPicker({ turf, initial, ignore, onChange }) {
   }, [date, start, endTime, valid]);
 
   return (
-    <div>
-      <label>
-        Date
-        <input
-          className="field"
-          type="date"
-          min={todayInDhaka()}
-          value={date}
-          onChange={(e) => {
-            setDate(e.target.value);
-            setStart('');
-          }}
-        />
-      </label>
+    <div className="grid" style={{ gap: 12 }}>
+      <div className="grid" style={{ gridTemplateColumns: '1.4fr 1fr', gap: 10 }}>
+        <label>
+          Date
+          <input
+            className="field"
+            type="date"
+            min={todayInDhaka()}
+            value={date}
+            onChange={(e) => {
+              setDate(e.target.value);
+              setStart('');
+            }}
+          />
+        </label>
+        <label>
+          Length
+          <select
+            className="field"
+            value={hours}
+            onChange={(e) => setHours(Number(e.target.value))}
+          >
+            {[1, 2, 3, 4].map((h) => (
+              <option key={h} value={h}>
+                {h} hour{h > 1 ? 's' : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      {!date && <p className="muted small">Choose a date to see the free hours.</p>}
 
       {date && !closedDay && (
-        <>
-          <p className="muted" style={{ marginBottom: 0 }}>
-            {loading ? 'Checking availability…' : 'Pick a start time'}
-          </p>
-          <div className="slots">
+        <div>
+          <div className="row between">
+            <b className="small">{loading ? 'Checking free hours…' : 'Start time'}</b>
+            <span className="slot-legend">
+              <span>Free</span>
+              <span className="is-picked">Yours</span>
+              <span className="is-booked">Booked</span>
+            </span>
+          </div>
+          <div className="slots" aria-busy={loading}>
             {slots.map((slot) => {
               const taken = isBooked(slot);
               return (
@@ -118,6 +141,8 @@ export default function SlotPicker({ turf, initial, ignore, onChange }) {
                   type="button"
                   disabled={taken || loading}
                   className={`slot ${taken ? 'booked' : ''} ${chosen.includes(slot) ? 'selected' : ''}`}
+                  aria-pressed={chosen.includes(slot)}
+                  aria-label={taken ? `${slot} booked` : `Start at ${slot}`}
                   onClick={() => setStart(slot)}
                 >
                   {slot}
@@ -125,32 +150,27 @@ export default function SlotPicker({ turf, initial, ignore, onChange }) {
               );
             })}
           </div>
-          <label>
-            Hours
-            <select
-              className="field"
-              value={hours}
-              onChange={(e) => setHours(Number(e.target.value))}
-            >
-              {[1, 2, 3, 4].map((h) => (
-                <option key={h} value={h}>
-                  {h} hour{h > 1 ? 's' : ''}
-                </option>
-              ))}
-            </select>
-          </label>
-        </>
+        </div>
       )}
 
       {start && valid && (
-        <p>
-          <b>
-            {start}–{endTime}
-          </b>{' '}
-          · ৳{hours * turf.pricePerHour}
+        <div className="summary">
+          <span>
+            <b>
+              {start} to {endTime}
+            </b>
+            <span className="muted small"> on {date}</span>
+          </span>
+          <span className="price" style={{ fontSize: '1.25rem' }}>
+            ৳{hours * turf.pricePerHour}
+          </span>
+        </div>
+      )}
+      {(problem || error) && (
+        <p className="error-box" style={{ margin: 0 }}>
+          {problem || error}
         </p>
       )}
-      {(problem || error) && <p className="error-box">{problem || error}</p>}
     </div>
   );
 }

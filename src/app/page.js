@@ -1,55 +1,77 @@
 import Link from 'next/link';
-import { ArrowRight, MapPin, ShieldCheck, Clock3 } from 'lucide-react';
+
+// Home page. The search is a plain GET form, so it works even before JavaScript loads:
+// it opens /turfs?search=…&location=…, which the listing page reads from the URL.
 export default function Home() {
   return (
-    <main className="container">
-      <section className="hero">
-        <div style={{ maxWidth: 580, position: 'relative', zIndex: 1 }}>
-          <span className="tag" style={{ background: '#d3f9aa' }}>
-            Your next game starts here
-          </span>
-          <h1
-            style={{
-              fontSize: 'clamp(40px,7vw,72px)',
-              lineHeight: 1.02,
-              margin: '24px 0',
-            }}
-          >
-            Find your pitch.
-            <br />
-            Bring your team.
-          </h1>
-          <p style={{ fontSize: 18, color: '#d1e0d4', lineHeight: 1.6 }}>
-            Discover quality football turfs, check real availability, and book your next
-            match in minutes.
+    <main className="container section">
+      <section className="pitch">
+        <div className="pitch-copy">
+          <h1>Book the pitch, not the phone call.</h1>
+          <p>
+            See which hours are free at turfs across Dhaka, pick your slot and pay online.
+            The owner confirms, you bring the team.
           </p>
-          <Link className="btn light" href="/turfs" style={{ marginTop: 20 }}>
-            Explore turfs <ArrowRight size={18} />
-          </Link>
+          <form action="/turfs" method="get" className="pitch-search" role="search">
+            <input
+              className="field"
+              name="search"
+              placeholder="Turf name"
+              aria-label="Turf name"
+            />
+            <input
+              className="field"
+              name="location"
+              placeholder="Area, e.g. Mirpur"
+              aria-label="Area"
+            />
+            <button className="btn light">Find a turf</button>
+          </form>
         </div>
       </section>
-      <section
-        className="section grid"
-        style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))' }}
-      >
-        {[
-          [MapPin, 'Local pitches', 'Find a turf that works for your team.'],
-          [Clock3, 'Live availability', 'Choose a date and see the slots still open.'],
-          [ShieldCheck, 'Secure booking', 'Your booking and payment status are tracked.'],
-        ].map(([Icon, title, desc]) => (
-          <article className="card stat" key={title}>
-            <Icon color="#176b48" />
-            <h3>{title}</h3>
-            <p className="muted">{desc}</p>
-          </article>
-        ))}
+
+      <section className="section">
+        <h2>How booking works</h2>
+        <ol className="steps" style={{ padding: 0, margin: '18px 0 0' }}>
+          <li>
+            <h3>Pick a turf and a free hour</h3>
+            <p className="muted">
+              Booked hours are greyed out on every turf, so there is no calling around to
+              ask.
+            </p>
+          </li>
+          <li>
+            <h3>Pay with SSLCommerz</h3>
+            <p className="muted">
+              Card or mobile banking. Your hour is held for 15 minutes while you pay.
+            </p>
+          </li>
+          <li>
+            <h3>The owner confirms</h3>
+            <p className="muted">
+              Follow the status in My bookings: Paid first, then Approved by the turf
+              owner.
+            </p>
+          </li>
+        </ol>
       </section>
-      <section className="section" style={{ textAlign: 'center' }}>
-        <h2>Ready for kickoff?</h2>
-        <p className="muted">Browse available pitches and plan your next game.</p>
-        <Link href="/turfs" className="btn">
-          Browse all turfs
-        </Link>
+
+      <section className="owner-strip">
+        <div>
+          <h2>Own a turf? Fill your evenings.</h2>
+          <p>
+            Set your opening hours and hourly price once. Players book and pay online, and
+            you approve each booking from your dashboard.
+          </p>
+          <Link className="btn light" href="/register">
+            Create an account
+          </Link>
+        </div>
+        <ul>
+          <li>Add photos, facilities and hours</li>
+          <li>Approve or reject paid bookings</li>
+          <li>See bookings and revenue at a glance</li>
+        </ul>
       </section>
     </main>
   );

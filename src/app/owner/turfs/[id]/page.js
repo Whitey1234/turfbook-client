@@ -49,7 +49,7 @@ export default function EditTurf() {
           onSave={save}
         />
       ) : (
-        <p className="muted">Loading turf…</p>
+        <p className="loading">Loading turf…</p>
       )}
     </main>
   );

@@ -6,8 +6,13 @@ const api = axios.create({
 api.interceptors.response.use(
   (r) => r,
   (e) => {
-    const payload = e.response?.data?.error;
-    let message = 'Request failed';
+    // No response at all: the API is down or the network dropped.
+    if (!e.response)
+      return Promise.reject(
+        new Error('Could not reach the TurfBook server. Check your connection and try again.')
+      );
+    const payload = e.response.data?.error;
+    let message = `Something went wrong (error ${e.response.status}). Please try again.`;
     if (typeof payload === 'string') message = payload;
     else if (payload && typeof payload === 'object') {
       const fieldMessages = Object.entries(payload.fieldErrors || {}).flatMap(

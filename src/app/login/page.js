@@ -32,10 +32,10 @@ export default function Login() {
   return (
     <>
       <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" />
-      <main className="container section" style={{ maxWidth: 480 }}>
-        <div className="card stat">
-          <h1>Welcome back</h1>
-          <p className="muted">Sign in to manage your games and bookings.</p>
+      <main className="container auth-wrap">
+        <div className="panel auth-card">
+          <h1>Sign in</h1>
+          <p className="muted">Pick up where you left off with your bookings.</p>
           <form onSubmit={handleSubmit(onSubmit)} className="grid" noValidate>
             <Field
               label="Email"
@@ -54,8 +54,9 @@ export default function Login() {
             </button>
             {serverError && <p className="error-box">{serverError}</p>}
           </form>
+          <div className="divider">or</div>
           <GoogleSignIn />
-          <p className="muted">
+          <p className="muted small" style={{ marginTop: 18 }}>
             New to TurfBook? <Link href="/register">Create an account</Link>
           </p>
         </div>

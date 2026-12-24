@@ -32,8 +32,8 @@ const chartKeys = {
 function BarChart({ stats, keys }) {
   const max = Math.max(1, ...keys.map((k) => stats[k] || 0));
   return (
-    <div className="card stat bars">
-      <h3 style={{ margin: 0 }}>Overview</h3>
+    <div className="panel bars">
+      <h3 style={{ margin: 0 }}>At a glance</h3>
       {keys.map((k) => (
         <div className="bar-row" key={k}>
           <span className="muted">{labels[k] || k}</span>
@@ -100,16 +100,24 @@ export default function Dashboard() {
   if (!data || role !== ownRole)
     return (
       <main className="container section">
-        <p className="muted">Loading dashboard…</p>
+        <p className="loading">Loading dashboard…</p>
       </main>
     );
 
+  const showApprove = (b) => ownRole === 'owner' && b.bookingStatus === 'Paid';
+
   return (
     <main className="container section">
-      <div className="row between">
+      <div className="page-head">
         <div>
-          <p className="tag">{user.role} dashboard</p>
-          <h1 style={{ margin: '6px 0' }}>Hi, {user.name}</h1>
+          <h1>Hi, {user.name.split(' ')[0]}</h1>
+          <p className="muted">
+            {ownRole === 'admin'
+              ? 'Everything happening on TurfBook today.'
+              : ownRole === 'owner'
+                ? 'Your turfs, bookings and earnings.'
+                : 'Your games and payments.'}
+          </p>
         </div>
         <div className="row">
           {menuByRole[user.role]
@@ -122,66 +130,80 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div
-        className="grid"
-        style={{
-          gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))',
-          margin: '22px 0',
-        }}
-      >
+      <div className="stats">
         {Object.entries(data.stats).map(([k, v]) => (
-          <article className="card stat" key={k}>
-            <span className="muted">{labels[k] || k}</span>
-            <h2 style={{ margin: '6px 0 0' }}>{k === 'revenue' ? `৳${v}` : v}</h2>
-          </article>
+          <div key={k}>
+            <span className="muted small">{labels[k] || k}</span>
+            <div className="value">{k === 'revenue' ? `৳${v}` : v}</div>
+          </div>
         ))}
       </div>
 
-      <BarChart stats={data.stats} keys={chartKeys[ownRole]} />
+      <div className="dash-grid">
+        <BarChart stats={data.stats} keys={chartKeys[ownRole]} />
 
-      <h2>Recent bookings</h2>
-      {data.recentBookings?.length ? (
-        <div className="grid">
-          {data.recentBookings.map((b) => (
-            <article className="card stat row between" key={b._id}>
-              <span>
-                {b.bookingDate} · {b.startTime}–{b.endTime} · ৳{b.totalAmount}
-              </span>
-              <span className="row">
-                <StatusTag value={b.bookingStatus} />
-                <StatusTag label="Payment" value={b.paymentStatus} />
-                {ownRole === 'owner' && b.bookingStatus === 'Paid' && (
-                  <button className="btn" onClick={() => approve(b._id)}>
-                    Approve
-                  </button>
-                )}
-              </span>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <p className="card stat">No bookings yet.</p>
-      )}
-
-      {ownRole === 'admin' && (
-        <>
-          <h2>Recent payments</h2>
-          {data.recentPayments?.length ? (
-            <div className="grid">
-              {data.recentPayments.map((p) => (
-                <article className="card stat row between" key={p._id}>
-                  <span className="muted">{p.transactionId}</span>
-                  <span className="row">
-                    ৳{p.amount} <StatusTag value={p.paymentStatus} />
+        <div>
+          <h2>Recent bookings</h2>
+          {data.recentBookings?.length ? (
+            <div className="list">
+              {data.recentBookings.map((b) => (
+                <div className="row between" key={b._id}>
+                  <span className="facts">
+                    <b>{b.bookingDate}</b>
+                    <span>
+                      {b.startTime} to {b.endTime}
+                    </span>
+                    <span>৳{b.totalAmount}</span>
                   </span>
-                </article>
+                  <span className="row" style={{ gap: 4 }}>
+                    <StatusTag value={b.bookingStatus} />
+                    <StatusTag label="Payment" value={b.paymentStatus} />
+                    {showApprove(b) && (
+                      <button className="btn" onClick={() => approve(b._id)}>
+                        Approve
+                      </button>
+                    )}
+                  </span>
+                </div>
               ))}
             </div>
           ) : (
-            <p className="card stat">No payments yet.</p>
+            <div className="empty">
+              <h3>No bookings yet</h3>
+              <p className="muted" style={{ margin: 0 }}>
+                {ownRole === 'customer'
+                  ? 'Book a turf and it will show up here.'
+                  : 'New bookings will show up here as soon as they are made.'}
+              </p>
+            </div>
           )}
-        </>
-      )}
+
+          {ownRole === 'admin' && (
+            <>
+              <h2 style={{ marginTop: 28 }}>Recent payments</h2>
+              {data.recentPayments?.length ? (
+                <div className="list">
+                  {data.recentPayments.map((p) => (
+                    <div className="row between" key={p._id}>
+                      <span className="muted small num">{p.transactionId}</span>
+                      <span className="row" style={{ gap: 6 }}>
+                        <b className="num">৳{p.amount}</b>
+                        <StatusTag value={p.paymentStatus} />
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="empty">
+                  <p className="muted" style={{ margin: 0 }}>
+                    No payments yet.
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </div>
     </main>
   );
 }

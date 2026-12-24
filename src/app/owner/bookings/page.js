@@ -43,10 +43,16 @@ export default function OwnerBookings() {
 
   return (
     <main className="container section">
-      <div className="row between">
-        <h1>Booking requests</h1>
+      <div className="page-head">
+        <div>
+          <h1>Booking requests</h1>
+          <p className="muted">
+            Approve paid bookings, then mark them completed after the game.
+          </p>
+        </div>
         <select
           className="field"
+          aria-label="Filter by status"
           style={{ maxWidth: 200 }}
           value={status}
           onChange={(e) => {
@@ -63,45 +69,62 @@ export default function OwnerBookings() {
       </div>
       {error && <p className="error-box">{error}</p>}
       {loading ? (
-        <p className="muted">Loading bookings…</p>
+        <p className="loading">Loading bookings…</p>
       ) : items.length ? (
-        items.map((b) => (
-          <article className="card stat" key={b._id} style={{ margin: '12px 0' }}>
-            <div className="row between">
-              <h3 style={{ margin: 0 }}>{b.turfId?.name || 'Turf booking'}</h3>
-              <div>
-                <StatusTag value={b.bookingStatus} />
-                <StatusTag label="Payment" value={b.paymentStatus} />
+        <div className="list">
+          {items.map((b) => (
+            <article key={b._id}>
+              <div className="row between">
+                <h3>{b.turfId?.name || 'Turf booking'}</h3>
+                <div>
+                  <StatusTag value={b.bookingStatus} />
+                  <StatusTag label="Payment" value={b.paymentStatus} />
+                </div>
               </div>
-            </div>
-            <p>
-              {b.bookingDate} · {b.startTime}–{b.endTime} · ৳{b.totalAmount} ·{' '}
-              {b.customerId?.name} ({b.customerId?.email})
-            </p>
-            {b.bookingStatus === 'Paid' && (
-              <div className="row">
-                <button className="btn" onClick={() => transition(b._id, 'Approved')}>
-                  Approve
-                </button>
+              <div className="facts">
+                <b>{b.bookingDate}</b>
+                <b>
+                  {b.startTime} to {b.endTime}
+                </b>
+                <b>৳{b.totalAmount}</b>
+                <span>
+                  {b.customerId?.name} ({b.customerId?.email})
+                </span>
+              </div>
+              {b.bookingStatus === 'Paid' && (
+                <div className="row" style={{ marginTop: 12 }}>
+                  <button className="btn" onClick={() => transition(b._id, 'Approved')}>
+                    Approve
+                  </button>
+                  <button
+                    className="btn danger"
+                    onClick={() => transition(b._id, 'Rejected')}
+                  >
+                    Reject
+                  </button>
+                </div>
+              )}
+              {b.bookingStatus === 'Approved' && (
                 <button
-                  className="btn danger"
-                  onClick={() => transition(b._id, 'Rejected')}
+                  className="btn"
+                  style={{ marginTop: 12 }}
+                  onClick={() => transition(b._id, 'Completed')}
                 >
-                  Reject
+                  Mark completed
                 </button>
-              </div>
-            )}
-            {b.bookingStatus === 'Approved' && (
-              <button className="btn" onClick={() => transition(b._id, 'Completed')}>
-                Mark completed
-              </button>
-            )}
-          </article>
-        ))
+              )}
+            </article>
+          ))}
+        </div>
       ) : (
-        <p className="card stat">
-          No bookings {status ? `with status ${status}` : 'yet'}.
-        </p>
+        <div className="empty">
+          <h3>{status ? `No ${status.toLowerCase()} bookings` : 'No bookings yet'}</h3>
+          <p className="muted" style={{ margin: 0 }}>
+            {status
+              ? 'Choose another status to see more.'
+              : 'When a player books one of your turfs, it shows up here.'}
+          </p>
+        </div>
       )}
     </main>
   );

@@ -49,10 +49,15 @@ export default function AuthNav() {
         ))}
         {loading ? null : user ? (
           <>
-            <Link href="/profile" className="muted" style={{ fontSize: 13 }}>
-              {user.name} · {user.role}
+            <Link href="/profile" className="nav-user" title="Edit profile">
+              {user.name} <span className="tag">{user.role}</span>
             </Link>
-            <button type="button" className="btn" disabled={busy} onClick={handleLogout}>
+            <button
+              type="button"
+              className="btn outline"
+              disabled={busy}
+              onClick={handleLogout}
+            >
               {busy ? 'Signing out…' : 'Logout'}
             </button>
           </>

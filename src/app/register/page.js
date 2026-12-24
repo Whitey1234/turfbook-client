@@ -32,10 +32,12 @@ export default function Register() {
   return (
     <>
       <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" />
-      <main className="container section" style={{ maxWidth: 480 }}>
-        <div className="card stat">
+      <main className="container auth-wrap">
+        <div className="panel auth-card">
           <h1>Create your account</h1>
-          <p className="muted">Join players booking pitches around you.</p>
+          <p className="muted">
+            Book turfs and keep every game and payment in one place.
+          </p>
           <form onSubmit={handleSubmit(onSubmit)} className="grid" noValidate>
             <Field
               label="Full name"
@@ -59,8 +61,9 @@ export default function Register() {
             </button>
             {serverError && <p className="error-box">{serverError}</p>}
           </form>
+          <div className="divider">or</div>
           <GoogleSignIn />
-          <p className="muted">
+          <p className="muted small" style={{ marginTop: 18 }}>
             Already registered? <Link href="/login">Sign in</Link>
           </p>
         </div>

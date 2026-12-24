@@ -40,9 +40,9 @@ export default function Profile() {
   return (
     <main className="container section" style={{ maxWidth: 650 }}>
       <h1>Profile</h1>
-      {error && <p className="message">{error}</p>}
+      {error && <p className="error-box">{error}</p>}
       {user ? (
-        <article className="card stat">
+        <article className="panel">
           <form className="grid" onSubmit={save}>
             <label>
               Name
@@ -79,7 +79,7 @@ export default function Profile() {
           </button>
         </article>
       ) : !error ? (
-        'Loading profile…'
+        <p className="loading">Loading profile…</p>
       ) : null}
     </main>
   );
