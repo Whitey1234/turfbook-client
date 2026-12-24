@@ -1,33 +1,34 @@
 'use client';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Script from 'next/script';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import api from '../../lib/api';
+import { loginSchema } from '../../lib/schemas';
+import Field from '../../components/Field';
 import GoogleSignIn from '../../components/GoogleSignIn';
+import useFinishLogin from '../../components/useFinishLogin';
+
 export default function Login() {
-  const router = useRouter(),
-    [email, setEmail] = useState(''),
-    [password, setPassword] = useState(''),
-    [error, setError] = useState(''),
-    [busy, setBusy] = useState(false);
-  async function submit(e) {
-    e.preventDefault();
-    setBusy(true);
-    setError('');
+  const finishLogin = useFinishLogin();
+  const [serverError, setServerError] = useState('');
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm({ resolver: zodResolver(loginSchema) });
+
+  async function onSubmit(values) {
+    setServerError('');
     try {
-      const { data } = await api.post('/auth/login', { email, password }),
-        next = new URLSearchParams(window.location.search).get('next');
-      router.push(
-        next ||
-          `/dashboard/${data.user.role === 'Admin' ? 'admin' : data.user.role === 'Turf Owner' ? 'owner' : 'customer'}`
-      );
+      const { data } = await api.post('/auth/login', values);
+      finishLogin(data.user);
     } catch (e) {
-      setError(e.message);
-    } finally {
-      setBusy(false);
+      setServerError(e.message);
     }
   }
+
   return (
     <>
       <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" />
@@ -35,32 +36,23 @@ export default function Login() {
         <div className="card stat">
           <h1>Welcome back</h1>
           <p className="muted">Sign in to manage your games and bookings.</p>
-          <form onSubmit={submit} className="grid">
-            <label>
-              Email
-              <input
-                className="field"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </label>
-            <label>
-              Password
-              <input
-                className="field"
-                type="password"
-                required
-                minLength={8}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </label>
-            <button className="btn" disabled={busy}>
-              {busy ? 'Signing in…' : 'Sign in'}
+          <form onSubmit={handleSubmit(onSubmit)} className="grid" noValidate>
+            <Field
+              label="Email"
+              type="email"
+              registration={register('email')}
+              error={errors.email}
+            />
+            <Field
+              label="Password"
+              type="password"
+              registration={register('password')}
+              error={errors.password}
+            />
+            <button className="btn" disabled={isSubmitting}>
+              {isSubmitting ? 'Signing in…' : 'Sign in'}
             </button>
-            {error && <p className="message">{error}</p>}
+            {serverError && <p className="error-box">{serverError}</p>}
           </form>
           <GoogleSignIn />
           <p className="muted">
