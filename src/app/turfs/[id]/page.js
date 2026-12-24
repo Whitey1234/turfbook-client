@@ -4,9 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import api from '../../../lib/api';
 import { useAuth } from '../../../components/AuthProvider';
 import SlotPicker from '../../../components/SlotPicker';
-
-const FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1400&q=80';
+import TurfImage from '../../../components/TurfImage';
 
 export default function TurfDetail() {
   const { id } = useParams();
@@ -69,11 +67,7 @@ export default function TurfDetail() {
 
   return (
     <main className="container section">
-      <img
-        className="detail-hero"
-        src={turf.images?.[0] || FALLBACK_IMAGE}
-        alt={turf.name}
-      />
+      <TurfImage className="detail-hero" src={turf.images?.[0]} alt={turf.name} />
       <div className="detail-layout">
         <div>
           <h1>{turf.name}</h1>
@@ -108,7 +102,7 @@ export default function TurfDetail() {
 
         <aside className="booking-panel">
           <span className="price" style={{ fontSize: '2rem' }}>
-            ৳{turf.pricePerHour} <small>per hour</small>
+            Tk {turf.pricePerHour} <small>per hour</small>
           </span>
           {canBook ? (
             <>

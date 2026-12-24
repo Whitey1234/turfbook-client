@@ -3,10 +3,9 @@ import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import api from '../../lib/api';
+import TurfImage from '../../components/TurfImage';
 
 const PAGE_SIZE = 9;
-const FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=900&q=80';
 
 // All filters live in the URL (?search=&location=&minPrice=&maxPrice=&sort=&page=)
 // so a reload or a shared link shows the same results.
@@ -113,7 +112,7 @@ function TurfList() {
           className="field"
           type="number"
           min="0"
-          placeholder="Min ৳"
+          placeholder="Min Tk"
           aria-label="Minimum price per hour"
           value={form.minPrice}
           onChange={change('minPrice')}
@@ -122,7 +121,7 @@ function TurfList() {
           className="field"
           type="number"
           min="0"
-          placeholder="Max ৳"
+          placeholder="Max Tk"
           aria-label="Maximum price per hour"
           value={form.maxPrice}
           onChange={change('maxPrice')}
@@ -159,12 +158,12 @@ function TurfList() {
           <div className="turf-grid">
             {result.items.map((t) => (
               <Link className="turf-card" href={`/turfs/${t._id}`} key={t._id}>
-                <img src={t.images?.[0] || FALLBACK_IMAGE} alt="" loading="lazy" />
+                <TurfImage src={t.images?.[0]} alt="" />
                 <div className="body">
                   <h3>{t.name}</h3>
                   <span className="muted">{t.location}</span>
                   <span className="price">
-                    ৳{t.pricePerHour} <small>per hour</small>
+                    Tk {t.pricePerHour} <small>per hour</small>
                   </span>
                   <div>
                     {t.facilities?.slice(0, 3).map((f) => (

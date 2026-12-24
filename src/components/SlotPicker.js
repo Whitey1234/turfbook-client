@@ -162,7 +162,7 @@ export default function SlotPicker({ turf, initial, ignore, onChange }) {
             <span className="muted small"> on {date}</span>
           </span>
           <span className="price" style={{ fontSize: '1.25rem' }}>
-            ৳{hours * turf.pricePerHour}
+            Tk {hours * turf.pricePerHour}
           </span>
         </div>
       )}
