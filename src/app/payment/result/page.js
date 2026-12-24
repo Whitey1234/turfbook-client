@@ -1,28 +1,38 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { Suspense } from 'react';
 import Link from 'next/link';
-export default function Result() {
-  const [state, setState] = useState('');
-  useEffect(
-    () => setState(new URLSearchParams(window.location.search).get('state') || ''),
-    []
-  );
+import { useSearchParams } from 'next/navigation';
+
+// The server has already handled the gateway callback before sending the browser here,
+// so this page only explains the result. The booking list shows the verified status.
+const messages = {
+  success: ['Payment confirmed', 'The server verified your payment with SSLCommerz.'],
+  failed: ['Payment was not completed', 'No money was confirmed. You can try again.'],
+  cancelled: ['Checkout cancelled', 'Your booking is still waiting for payment.'],
+};
+
+function Result() {
+  const params = useSearchParams();
+  const state = params.get('state') || 'failed';
+  const [title, text] = messages[state] || messages.failed;
   return (
     <main className="container section" style={{ textAlign: 'center' }}>
-      <h1>
-        {state === 'success'
-          ? 'Payment submitted'
-          : state === 'cancelled'
-            ? 'Checkout cancelled'
-            : 'Payment was not completed'}
-      </h1>
-      <p className="muted">
-        The server verifies gateway notifications before marking a booking paid. Check
-        bookings to see verified status.
-      </p>
+      <h1>{title}</h1>
+      <p className="muted">{text}</p>
+      {params.get('tran_id') && (
+        <p className="muted">Transaction: {params.get('tran_id')}</p>
+      )}
       <Link className="btn" href="/bookings">
-        View bookings
+        View my bookings
       </Link>
     </main>
+  );
+}
+
+export default function PaymentResult() {
+  return (
+    <Suspense fallback={<main className="container section">Loading…</main>}>
+      <Result />
+    </Suspense>
   );
 }
