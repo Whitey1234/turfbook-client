@@ -133,7 +133,7 @@ export default function Bookings() {
                   </b>
                 </span>
                 <span>
-                  <b>৳{b.totalAmount}</b>
+                  <b>Tk {b.totalAmount}</b>
                 </span>
               </div>
               {b.cancelReason && (

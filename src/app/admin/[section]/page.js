@@ -209,7 +209,7 @@ export default function AdminSection() {
                     <h3>{x.name}</h3>
                     <div className="facts">
                       <span>{x.location}</span>
-                      <b>৳{x.pricePerHour} per hour</b>
+                      <b>Tk {x.pricePerHour} per hour</b>
                       {!x.isActive && <StatusTag value="Inactive" />}
                     </div>
                   </div>
@@ -231,7 +231,7 @@ export default function AdminSection() {
                       <b>
                         {x.startTime} to {x.endTime}
                       </b>
-                      <b>৳{x.totalAmount}</b>
+                      <b>Tk {x.totalAmount}</b>
                       <span>{x.customerId?.email}</span>
                     </div>
                   </div>
@@ -250,7 +250,7 @@ export default function AdminSection() {
             return (
               <article className="row between" key={x._id}>
                 <div>
-                  <h3 className="num">৳{x.amount}</h3>
+                  <h3 className="num">Tk {x.amount}</h3>
                   <div className="facts">
                     <span>{new Date(x.createdAt).toLocaleString()}</span>
                     <span>{x.transactionId}</span>

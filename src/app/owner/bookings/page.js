@@ -86,7 +86,7 @@ export default function OwnerBookings() {
                 <b>
                   {b.startTime} to {b.endTime}
                 </b>
-                <b>৳{b.totalAmount}</b>
+                <b>Tk {b.totalAmount}</b>
                 <span>
                   {b.customerId?.name} ({b.customerId?.email})
                 </span>

@@ -58,7 +58,7 @@ export default function OwnerTurfs() {
                 <h3>{t.name}</h3>
                 <div className="facts">
                   <span>{t.location}</span>
-                  <b>৳{t.pricePerHour} per hour</b>
+                  <b>Tk {t.pricePerHour} per hour</b>
                   <span>
                     {t.openingTime} to {t.closingTime}
                   </span>

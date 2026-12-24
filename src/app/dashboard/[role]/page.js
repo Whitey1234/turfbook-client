@@ -134,7 +134,7 @@ export default function Dashboard() {
         {Object.entries(data.stats).map(([k, v]) => (
           <div key={k}>
             <span className="muted small">{labels[k] || k}</span>
-            <div className="value">{k === 'revenue' ? `৳${v}` : v}</div>
+            <div className="value">{k === 'revenue' ? `Tk ${v}` : v}</div>
           </div>
         ))}
       </div>
@@ -153,7 +153,7 @@ export default function Dashboard() {
                     <span>
                       {b.startTime} to {b.endTime}
                     </span>
-                    <span>৳{b.totalAmount}</span>
+                    <span>Tk {b.totalAmount}</span>
                   </span>
                   <span className="row" style={{ gap: 4 }}>
                     <StatusTag value={b.bookingStatus} />
@@ -187,7 +187,7 @@ export default function Dashboard() {
                     <div className="row between" key={p._id}>
                       <span className="muted small num">{p.transactionId}</span>
                       <span className="row" style={{ gap: 6 }}>
-                        <b className="num">৳{p.amount}</b>
+                        <b className="num">Tk {p.amount}</b>
                         <StatusTag value={p.paymentStatus} />
                       </span>
                     </div>
