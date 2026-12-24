@@ -25,7 +25,7 @@ export default function GoogleSignIn() {
     const onCredential = async (event) => {
       try {
         const { data } = await api.post('/auth/google', { credential: event.detail });
-        finishLogin(data.user);
+        await finishLogin(data.user);
       } catch (e) {
         setMessage(e.message);
       }

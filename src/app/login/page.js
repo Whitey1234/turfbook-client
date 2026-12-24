@@ -23,7 +23,7 @@ export default function Login() {
     setServerError('');
     try {
       const { data } = await api.post('/auth/login', values);
-      finishLogin(data.user);
+      await finishLogin(data.user);
     } catch (e) {
       setServerError(e.message);
     }

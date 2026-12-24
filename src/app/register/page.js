@@ -23,7 +23,7 @@ export default function Register() {
     setServerError('');
     try {
       const { data } = await api.post('/auth/register', values);
-      finishLogin(data.user);
+      await finishLogin(data.user);
     } catch (e) {
       setServerError(e.message);
     }
