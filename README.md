@@ -17,9 +17,9 @@
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | `<ADD>` | `<ADD>` |
-| Turf Owner | `<ADD>` | `<ADD>` |
-| Customer | `<ADD>` | `<ADD>` |
+| Admin | `admin@gmail.com` | `12345678` |
+| Turf Owner | `turfowner@gmail.com` | `12345678` |
+| Customer | `user@gmail.com` | `12345678` |
 
 Payment runs in **SSLCommerz sandbox** mode: no real money moves. Use the test card or mobile banking option shown on the sandbox checkout page.
 
