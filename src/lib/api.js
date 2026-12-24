@@ -9,7 +9,9 @@ api.interceptors.response.use(
     // No response at all: the API is down or the network dropped.
     if (!e.response)
       return Promise.reject(
-        new Error('Could not reach the TurfBook server. Check your connection and try again.')
+        new Error(
+          'Could not reach the TurfBook server. Check your connection and try again.'
+        )
       );
     const payload = e.response.data?.error;
     let message = `Something went wrong (error ${e.response.status}). Please try again.`;
